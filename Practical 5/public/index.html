@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Management</title>
+</head>
+<body>
+  <h1>User Management</h1>
+
+  <!-- CREATE -->
+  <h2>Add User</h2>
+  <form id="addForm">
+    <input type="text" name="fullname" placeholder="Full Name" required><br>
+    <input type="number" name="age" placeholder="Age" required><br>
+    <input type="text" name="username" placeholder="Username" required><br>
+    <input type="password" name="password" placeholder="Password" required><br>
+    <button type="submit">Add User</button>
+  </form>
+
+  <!-- READ -->
+  <h2>All Users</h2>
+  <button onclick="getUsers()">Load Users</button>
+  <pre id="usersList"></pre>
+
+  <!-- UPDATE -->
+  <h2>Update User</h2>
+  <form id="updateForm">
+    <input type="text" name="username" placeholder="Username to Update" required><br>
+    <input type="text" name="fullname" placeholder="New Full Name"><br>
+    <input type="number" name="age" placeholder="New Age"><br>
+    <input type="password" name="password" placeholder="New Password"><br>
+    <button type="submit">Update User</button>
+  </form>
+
+  <!-- DELETE -->
+  <h2>Delete User</h2>
+  <form id="deleteForm">
+    <input type="text" name="username" placeholder="Username to Delete" required><br>
+    <button type="submit">Delete User</button>
+  </form>
+
+  <script>
+    // CREATE
+    document.getElementById("addForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      let data = Object.fromEntries(new FormData(e.target).entries());
+      let res = await fetch("/user/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      let result = await res.json();
+      alert(result.msg || JSON.stringify(result));
+      getUsers();
+    });
+
+    // READ
+    async function getUsers() {
+      let res = await fetch("/user/list");
+      let users = await res.json();
+      document.getElementById("usersList").textContent = JSON.stringify(users, null, 2);
+    }
+
+    // UPDATE
+    document.getElementById("updateForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      let data = Object.fromEntries(new FormData(e.target).entries());
+      let username = data.username;
+      await fetch(`/user/update/${username}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      getUsers();
+    });
+
+    // DELETE
+    document.getElementById("deleteForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      let username = new FormData(e.target).get("username");
+      await fetch(`/user/delete/${username}`, { method: "DELETE" });
+      getUsers();
+    });
+  </script>
+</body>
+</html>
